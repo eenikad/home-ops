@@ -17,7 +17,7 @@ spec:
           app:
             image:
               repository: docker.io/tombursch/kitchenowl-web
-              tag: v0.7.9@sha256:9f50e9a713f6910496f7660c93224693c961fb70c4a572dd908345082cd3bcdc
+              tag: v0.9.1@sha256:0c81d8aae098deb3267b8af7d6b066ab1c22f47780755a2684cacb33925c314d
             env:
               TZ: ${TIMEZONE}
               BACK_URL: "kitchenowl.default.svc.cluster.local:5000"
