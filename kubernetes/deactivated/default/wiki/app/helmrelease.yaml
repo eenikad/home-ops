@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/requarks/wiki
-              tag: 2.5.314@sha256:68f0d1848261ae76492ba358e30a96a76fed5d97a3fff381656082bf90f70d7e
+              tag: 3.9.0@sha256:ca6cea034c6bbdc17b6bfd10f0a382894c01d4348155069ff581bd3de42e5068
             env:
               TZ: ${TIMEZONE}
               DB_TYPE: postgres
