@@ -35,6 +35,7 @@ spec:
       GATUS_PATH: /web/index.html
       VOLSYNC_CACHE_CAPACITY: 25Gi
       VOLSYNC_CAPACITY: 50Gi
+      VOLSYNC_MEM_LIMIT: 4Gi
   prune: true
   retryInterval: 2m
   sourceRef:

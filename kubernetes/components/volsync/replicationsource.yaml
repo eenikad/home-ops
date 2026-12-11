@@ -18,6 +18,12 @@ spec:
     cacheAccessModes: ["${VOLSYNC_CACHE_ACCESSMODES:=ReadWriteOnce}"]
     storageClassName: "${VOLSYNC_STORAGECLASS:=ceph-rbd}"
     accessModes: ["${VOLSYNC_SNAP_ACCESSMODES:=ReadWriteOnce}"]
+    moverResources:
+      requests:
+        cpu: "${VOLSYNC_CPU_REQUEST:=100m}"
+        memory: "${VOLSYNC_MEM_REQUEST:=512Mi}"
+      limits:
+        memory: "${VOLSYNC_MEM_LIMIT:=2Gi}"
     moverSecurityContext:
       runAsUser: ${VOLSYNC_PUID:=1000}
       runAsGroup: ${VOLSYNC_PGID:=1000}
