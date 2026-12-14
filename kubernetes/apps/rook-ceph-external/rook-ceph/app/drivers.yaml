@@ -1,0 +1,99 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/refs/heads/main/helmrepository-source-v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: ceph-csi-operator
+spec:
+  interval: 2h
+  url: https://ceph.github.io/ceph-csi-operator
+  timeout: 3m
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ceph-csi-drivers
+spec:
+  interval: 30m
+  timeout: 10m
+  chart:
+    spec:
+      chart: ceph-csi-drivers
+      # renovate: registryUrl=https://ceph.github.io/ceph-csi-operator
+      version: 1.0.4
+      sourceRef:
+        kind: HelmRepository
+        name: ceph-csi-operator
+      interval: 30m
+  dependsOn:
+    - name: rook-ceph-operator
+  maxHistory: 2
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  # The chart can't set controllerPlugin annotations; the controllers reach Ceph via Multus
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Driver
+            patch: |-
+              - op: add
+                path: /spec/controllerPlugin/annotations
+                value:
+                  k8s.v1.cni.cncf.io/networks: '[{"name":"multus-ceph","namespace":"network"}]'
+          # A failed install must never delete the CRs (and with them the CSI pods)
+          - target:
+              kind: Driver|OperatorConfig
+            patch: |-
+              - op: add
+                path: /metadata/annotations/helm.sh~1resource-policy
+                value: keep
+  values:
+    operatorConfig:
+      namespace: rook-ceph-external
+      driverSpecDefaults:
+        imageSet:
+          name: rook-csi-operator-image-set-configmap
+        nodePlugin:
+          priorityClassName: system-node-critical
+          tolerations: &tolerations
+            - key: special
+              operator: Exists
+              effect: NoSchedule
+        controllerPlugin:
+          priorityClassName: system-cluster-critical
+          replicas: 2
+    # The Driver CRs override operatorConfig defaults, so these are repeated per driver
+    drivers:
+      rbd:
+        enabled: true
+        name: rook-ceph-external.rbd.csi.ceph.com
+        snapshotPolicy: volumeSnapshot # volsync relies on RBD snapshots
+        nodePlugin:
+          tolerations: *tolerations
+        controllerPlugin:
+          replicas: 2
+          hostNetwork: false
+      cephfs:
+        enabled: true
+        name: rook-ceph-external.cephfs.csi.ceph.com
+        snapshotPolicy: volumeSnapshot
+        kernelMountOptions:
+          ms_mode: secure
+        nodePlugin:
+          tolerations: *tolerations
+        controllerPlugin:
+          replicas: 2
+          hostNetwork: false
+      nfs:
+        enabled: false
+        name: rook-ceph-external.nfs.csi.ceph.com
+      nvmeof:
+        enabled: false
+        name: rook-ceph-external.nvmeof.csi.ceph.com
