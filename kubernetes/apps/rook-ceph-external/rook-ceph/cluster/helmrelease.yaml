@@ -50,6 +50,14 @@ spec:
           mon:
             disabled: false
             interval: 45s
+        # CSI-Keys müssen bis Kernel 7.0 auf aes bleiben (kein aes256k für krbd/cephfs-Mounts)
+        muteHealthWarning:
+          AUTH_INSECURE_CLIENT_KEY_TYPE:
+            policy: mute
+          AUTH_INSECURE_KEYS_ALLOWED:
+            policy: mute
+          AUTH_INSECURE_KEYS_CREATABLE:
+            policy: mute
       network:
         #provider: host
         provider: multus
