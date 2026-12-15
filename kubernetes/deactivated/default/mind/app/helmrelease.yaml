@@ -17,7 +17,7 @@ spec:
           app:
             image:
               repository: docker.io/mrcas/mind
-              tag: v1.4.1@sha256:152f824d093f2e8772af0d209afc710b9e79edf3e6286d7c3eccb0509dafffd4
+              tag: v1.5.4@sha256:e1adb194411fe88d14b40fedf579c74c342eb31184dc2738b4464bc0c18ba1ba
             env:
               TZ: ${TIMEZONE}
             securityContext:
