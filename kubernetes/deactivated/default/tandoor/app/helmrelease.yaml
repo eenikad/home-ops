@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/tandoorrecipes/recipes
-              tag: 1.5.35@sha256:188da7487f777101c6abe996284df7966d9dd58c9b676447d5f880a5268a4393
+              tag: 2.7.9@sha256:a131a8a43fa3811c1e5127f73059c95324c0fd6208564f29f2109fd5b2b84424
             env:
               TZ: ${TIMEZONE}
               ALLOWED_HOSTS: "*"
