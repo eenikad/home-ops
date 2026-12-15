@@ -18,6 +18,7 @@ spec:
     remediation:
       retries: 3
   values:
+    keepCRDs: true
     controller:
       replicaCount: 2
       serviceMonitor:
