@@ -65,6 +65,20 @@ tasks:
     preconditions:
       - which talhelper
 
+  etcd-snapshot:
+    desc: Save an etcd snapshot from the first control-plane node to .private/etcd [PATH=optional]
+    dir: '{{.TALOS_DIR}}'
+    vars:
+      NODE:
+        sh: yq '.nodes[0].ipAddress' {{.TALOS_DIR}}/talconfig.yaml
+      TARGET: '{{.PATH | default (printf "%s/.private/etcd/%s.snapshot" .ROOT_DIR now.Format "20060102-150405")}}'
+    cmds:
+      - mkdir -p "$(dirname '{{.TARGET}}')"
+      - talosctl --nodes {{.NODE}} etcd snapshot '{{.TARGET}}'
+    preconditions:
+      - test -f {{.TALOSCONFIG}}
+      - which talosctl yq
+
   reboot-node:
     desc: Reboot Talos on a single node [IP=required] [MODE=powercycle]
     cmd: talosctl --nodes {{.IP}} reboot --mode={{.MODE}}
