@@ -38,6 +38,7 @@ spec:
             securityContext:
               privileged: true
     defaultPodOptions:
+      automountServiceAccountToken: true
       hostNetwork: true
     rbac:
       roles:
