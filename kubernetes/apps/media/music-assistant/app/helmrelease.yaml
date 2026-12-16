@@ -24,9 +24,7 @@ spec:
             k8s.v1.cni.cncf.io/networks: |
               [{
                 "name":"multus-iot",
-                "namespace": "network",
-                "ips": ["10.20.0.151/24"],
-                "mac": "10:62:e5:18:1a:31"
+                "namespace": "network"
               }]
         containers:
           app:
