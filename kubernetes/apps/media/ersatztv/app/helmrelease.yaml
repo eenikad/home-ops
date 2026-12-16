@@ -1,0 +1,98 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ersatztv
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    controllers:
+      ersatztv:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/ersatztv/legacy
+              tag: v26.16.0@sha256:6e998cc23a343ae51c79310901f08b87b87dc92bb499331ddc2820530a6b575f
+            env:
+              TZ: Europe/Berlin
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: false
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 100m
+              limits:
+                memory: 4Gi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: &port 8409
+    route:
+      app:
+        hostnames: ["{{ .Release.Name }}.anneken.cloud"]
+        parentRefs:
+          - name: internal
+            namespace: kube-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      config:
+        existingClaim: ersatztv
+        globalMounts:
+          - path: /config
+      # same paths as in Plex/Jellyfin, so no path replacement is needed
+      movies:
+        type: nfs
+        server: 10.10.0.150
+        path: /mnt/default/media/movies
+        globalMounts:
+          - path: /media/movies
+            readOnly: true
+      tv:
+        type: nfs
+        server: 10.10.0.150
+        path: /mnt/default/media/tv
+        globalMounts:
+          - path: /media/tv
+            readOnly: true
+      others:
+        type: nfs
+        server: 10.10.0.150
+        path: /mnt/default/media/others
+        globalMounts:
+          - path: /media/others
+            readOnly: true
+      tmpfs:
+        type: emptyDir
+        advancedMounts:
+          ersatztv:
+            app:
+              - path: /transcode
+                subPath: transcode
+              - path: /tmp
+                subPath: tmp
