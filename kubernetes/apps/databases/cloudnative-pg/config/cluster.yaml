@@ -26,6 +26,14 @@ spec:
   superuserSecret:
     name: cloudnative-pg
 
+  managed:
+    roles:
+      - name: romm
+        ensure: present
+        login: true
+        passwordSecret:
+          name: romm-db
+
   monitoring:
     enablePodMonitor: true
 
