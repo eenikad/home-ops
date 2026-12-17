@@ -87,7 +87,7 @@ spec:
         path: /mnt/default/media/games
         globalMounts:
           - path: /romm/library
-            readOnly: true
+            #readOnly: true
       tmpfs:
         type: emptyDir
         advancedMounts:
