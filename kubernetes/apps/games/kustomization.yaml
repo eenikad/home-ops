@@ -6,4 +6,5 @@ namespace: games
 components:
   - ../../components/common
 resources:
+  - ./epicgames/ks.yaml
   - ./romm/ks.yaml
