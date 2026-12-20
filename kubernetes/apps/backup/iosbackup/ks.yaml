@@ -18,6 +18,10 @@ spec:
     - ../../../../components/volsync
   path: ./kubernetes/apps/backup/iosbackup/app
   prune: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
   sourceRef:
     kind: GitRepository
     name: flux-system

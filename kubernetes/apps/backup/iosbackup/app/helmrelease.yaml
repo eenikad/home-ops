@@ -32,7 +32,7 @@ spec:
               tag: v1.6.1@sha256:5bf6d907f56ef987918a77c2d0165cf087b8dbdf7bb06a3a136a4d85064db777
             env:
               TZ: Europe/Berlin
-              PORT: &port "9000"
+              PORT: "9000"
               LOG_LEVEL: INFO
               IOSBK_LISTEN_ADDR: 0.0.0.0
               IOSBK_AUTH_ENABLED: "true"
@@ -47,7 +47,7 @@ spec:
                 spec:
                   httpGet:
                     path: /healthz
-                    port: *port
+                    port: 9000
                   initialDelaySeconds: 10
                   periodSeconds: 30
                   timeoutSeconds: 5
