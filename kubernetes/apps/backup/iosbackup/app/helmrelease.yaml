@@ -1,0 +1,115 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app iosbackup
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph-external
+  values:
+    controllers:
+      iosbackup:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          annotations:
+            k8s.v1.cni.cncf.io/networks: |
+              [{
+                "name":"multus-iot",
+                "namespace": "network"
+              }]
+        containers:
+          app:
+            image:
+              repository: ghcr.io/razeencheng/iosbackup
+              tag: v1.6.1@sha256:5bf6d907f56ef987918a77c2d0165cf087b8dbdf7bb06a3a136a4d85064db777
+            env:
+              TZ: Europe/Berlin
+              PORT: &port "9000"
+              LOG_LEVEL: INFO
+              IOSBK_LISTEN_ADDR: 0.0.0.0
+              IOSBK_AUTH_ENABLED: "true"
+              IOSBK_CONFIGS_DIR: /configs
+              IOSBK_BACKUPS_DIR: /backups
+              IOSBK_DEVICE_DISCONNECT_GRACE: 30s
+              IOSBK_ENABLE_EXPERIMENTAL_OPERATIONS: "false"
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  initialDelaySeconds: 10
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probes
+            securityContext:
+              privileged: true
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 2Gi
+    defaultPodOptions:
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+    service:
+      app:
+        ports:
+          http:
+            port: 9000
+    route:
+      app:
+        hostnames: ["{{ .Release.Name }}.anneken.cloud"]
+        parentRefs:
+          - name: internal
+            namespace: kube-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 9000
+    persistence:
+      config:
+        existingClaim: *app
+        advancedMounts:
+          iosbackup:
+            app:
+              - path: /configs
+                subPath: configs
+              - path: /var/lib/lockdown
+                subPath: lockdown
+      backups:
+        type: nfs
+        server: 10.10.0.150
+        path: /mnt/default/media/backup_ios
+        globalMounts:
+          - path: /backups
+      tmp:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 64Mi
+        advancedMounts:
+          iosbackup:
+            app:
+              - path: /tmp
+      run:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 16Mi
+        advancedMounts:
+          iosbackup:
+            app:
+              - path: /var/run
