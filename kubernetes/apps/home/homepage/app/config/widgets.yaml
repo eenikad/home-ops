@@ -1,0 +1,9 @@
+- resources:
+    cpu: true
+    memory: true
+- datetime:
+    text_size: xl
+    format:
+      timeStyle: short
+      dateStyle: medium
+      hourCycle: h23

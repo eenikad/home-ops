@@ -1,0 +1,45 @@
+- Medien:
+    - Plex:
+        href: https://plex.anneken.cloud
+        icon: plex.png
+    - Jellyfin:
+        href: https://jellyfin.anneken.cloud
+        icon: jellyfin.png
+    - Immich:
+        href: https://photos.anneken.cloud
+        icon: immich.png
+    - Music Assistant:
+        href: https://music-assistant.anneken.cloud
+        icon: music-assistant.png
+    - ErsatzTV:
+        href: https://ersatztv.anneken.cloud
+        icon: ersatztv.png
+    - RomM:
+        href: https://romm.anneken.cloud
+        icon: romm.png
+- Smart Home:
+    - Home Assistant:
+        href: https://home-assistant.anneken.cloud
+        icon: home-assistant.png
+    - Zigbee2MQTT:
+        href: https://zigbee.anneken.cloud
+        icon: zigbee2mqtt.png
+    - ESPHome:
+        href: https://esphome.anneken.cloud
+        icon: esphome.png
+- Tools:
+    - Grafana:
+        href: https://grafana.anneken.cloud
+        icon: grafana.png
+    - Prometheus:
+        href: https://prometheus.anneken.cloud
+        icon: prometheus.png
+    - Alertmanager:
+        href: https://alertmanager.anneken.cloud
+        icon: alertmanager.png
+    - JDownloader:
+        href: https://jdownloader2.anneken.cloud
+        icon: jdownloader2.png
+    - iOS Backup:
+        href: https://iosbackup.anneken.cloud
+        icon: mdi-cellphone-arrow-down

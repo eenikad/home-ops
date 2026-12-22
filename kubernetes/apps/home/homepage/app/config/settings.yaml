@@ -1,0 +1,14 @@
+title: Homelab
+theme: dark
+color: slate
+headerStyle: clean
+layout:
+  Medien:
+    style: row
+    columns: 4
+  Smart Home:
+    style: row
+    columns: 3
+  Tools:
+    style: row
+    columns: 4
