@@ -1,0 +1,88 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openinvento
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    controllers:
+      openinvento:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/openinvento/openinvento
+              tag: v1.9.1@sha256:74200d21df941ed99127e5d43b71f15607eb0a9532dc360cacd07d0c5975a26c
+            env:
+              TZ: Europe/Berlin
+              DATA_DIRECTORY: /data
+              APP_URL: https://openinvento.anneken.cloud
+              CREATE_INIT_ADMIN: "true"
+              ENABLE_SIGNUP: "false"
+              TRUSTED_PROXY_IPS: 10.42.0.0/16,10.10.0.0/24,192.168.1.0/24
+              DRF_NUM_PROXIES: "1"
+            envFrom:
+              - secretRef:
+                  name: openinvento-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &port 80
+                    httpHeaders:
+                      - name: Host
+                        value: openinvento.anneken.cloud
+                  initialDelaySeconds: 30
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+              readiness: *probes
+            resources:
+              requests:
+                cpu: 20m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+    service:
+      app:
+        controller: openinvento
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames: ["{{ .Release.Name }}.anneken.cloud"]
+        parentRefs:
+          - name: internal
+            namespace: kube-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      data:
+        existingClaim: openinvento
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
