@@ -159,7 +159,6 @@ spec:
           bookorbit:
             app:
               - path: /books
-                readOnly: true
       tmp:
         type: emptyDir
         advancedMounts:
