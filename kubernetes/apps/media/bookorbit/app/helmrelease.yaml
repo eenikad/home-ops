@@ -167,10 +167,7 @@ spec:
             app:
               - path: /tmp
       postgres:
-        type: persistentVolumeClaim
-        accessMode: ReadWriteOnce
-        size: 5Gi
-        storageClass: ceph-rbd-retain
+        existingClaim: bookorbit-postgres
         advancedMounts:
           postgres:
             app:
