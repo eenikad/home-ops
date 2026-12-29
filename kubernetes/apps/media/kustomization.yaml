@@ -8,6 +8,7 @@ components:
 resources:
   - ./jellyfin/ks.yaml
   - ./immich/ks.yaml
+  - ./bookorbit/ks.yaml
   - ./ersatztv/ks.yaml
   - ./music-assistant/ks.yaml
   - ./plex/ks.yaml
