@@ -17,6 +17,7 @@ resources:
   - ./home-assistant/ks.yaml
   - ./homepage/ks.yaml
   - ./openinvento/ks.yaml
+  - ./opentodo/ks.yaml
  # - ./hajimari/ks.yaml
  # - ./hajimari-admin/ks.yaml
   - ./emqx/ks.yaml
