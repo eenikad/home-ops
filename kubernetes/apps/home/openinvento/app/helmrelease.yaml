@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/openinvento/openinvento
-              tag: v1.9.1@sha256:74200d21df941ed99127e5d43b71f15607eb0a9532dc360cacd07d0c5975a26c
+              tag: v1.10.0@sha256:b3ad4987aa0abd93d3151d68e1fd25ce579a5f4d1487381f0ef47a7fe08dc1c1
             env:
               TZ: Europe/Berlin
               DATA_DIRECTORY: /data
